@@ -48,6 +48,10 @@ final class ScheduleSpreadServiceProvider extends ServiceProvider
             return $this->monthlyOn($day, $spread->time($this, $from, $to, $key));
         });
 
+        Event::macro('minuteDistributed', function (?string $key = null) use ($spread): Event {
+            return $spread->withinHour($this, $key);
+        });
+
         Event::macro('hourlyDistributed', function (?string $key = null) use ($spread): Event {
             return $spread->interval($this, 60, $key);
         });

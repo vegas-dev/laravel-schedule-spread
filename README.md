@@ -21,6 +21,7 @@ Schedule::command('reports:generate')
     ->withoutOverlapping(30);
 
 Schedule::command('orders:sync')->everyFiveMinutesDistributed();
+Schedule::command('feeds:export')->everyFourHours()->minuteDistributed();
 Schedule::command('cache:warm')->hourlyDistributed();
 Schedule::command('digest:send')->weeklyDistributed(1, '08:00', '10:00');
 Schedule::command('billing:report')->monthlyDistributed(1);
@@ -41,6 +42,7 @@ $schedule->command('export:data --format=csv')
 | `dailyDistributed($from, $to, $key)` | One time each day |
 | `weeklyDistributed($day, $from, $to, $key)` | One time on weekday 0 (Sunday, default) through 6 |
 | `monthlyDistributed($day, $from, $to, $key)` | One time on day 1 (default) through 31 when that day exists |
+| `minuteDistributed($key)` | Replace a single fixed minute after setting a frequency, preserving all other cron fields. Multi-minute expressions are rejected. |
 | `hourlyDistributed($key)` | The same minute every hour |
 | `everyMinutesDistributed($minutes, $key)` | A fixed phase for a period of 2 to 60 minutes that divides 60 evenly |
 | `everyFiveMinutesDistributed()`, `everyTenMinutesDistributed()`, `everyFifteenMinutesDistributed()`, `everyThirtyMinutesDistributed()` | Shortcuts accepting an optional key |

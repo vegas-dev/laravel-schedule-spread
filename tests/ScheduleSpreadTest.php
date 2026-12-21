@@ -88,6 +88,28 @@ final class ScheduleSpreadTest extends TestCase
         self::assertSame('16,36,56 * * * *', $this->event()->everyMinutesDistributed(20)->getExpression());
     }
 
+    public function test_distributing_a_minute_preserves_hours_and_calendar_constraints(): void
+    {
+        $event = $this->event()->everyFourHours();
+        $original = $event->getExpression();
+        self::assertSame('16'.substr($original, 1), $event->minuteDistributed()->getExpression());
+        self::assertSame('16 13 * * *', $this->event()->dailyAt('13:00')->minuteDistributed()->getExpression());
+        self::assertSame('16 8,16 5 3 2', $this->event()->cron('42 8,16 5 3 2')->minuteDistributed()->getExpression());
+    }
+
+    public function test_distributing_a_minute_rejects_multiple_runs_per_hour(): void
+    {
+        $event = $this->event()->everyFiveMinutes();
+        $original = $event->getExpression();
+        $this->expectException(InvalidArgumentException::class);
+
+        try {
+            $event->minuteDistributed();
+        } finally {
+            self::assertSame($original, $event->getExpression());
+        }
+    }
+
     public function test_named_callbacks_use_their_description_without_running(): void
     {
         $event = new CallbackEvent($this->createStub(EventMutex::class), static function (): void {

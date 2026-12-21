@@ -34,6 +34,19 @@ final class Spread
         return sprintf('%02d:%02d', intdiv($minute, 60), $minute % 60);
     }
 
+    public function withinHour(Event $event, ?string $key): Event
+    {
+        $fields = preg_split('/\s+/', trim($event->getExpression()));
+
+        if (count($fields) !== 5 || ! preg_match('/^(?:[0-5]?[0-9])$/', $fields[0])) {
+            throw new InvalidArgumentException('Set one fixed minute before calling minuteDistributed.');
+        }
+
+        $fields[0] = (string) $this->offset($event, 60, $key);
+
+        return $event->cron(implode(' ', $fields));
+    }
+
     public function interval(Event $event, int $minutes, ?string $key): Event
     {
         if ($minutes < 2 || $minutes > 60 || 60 % $minutes !== 0) {
