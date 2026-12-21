@@ -38,7 +38,9 @@ final class Spread
     {
         $fields = preg_split('/\s+/', trim($event->getExpression()));
 
-        if (count($fields) !== 5 || ! preg_match('/^(?:[0-5]?[0-9])$/', $fields[0])) {
+        $legacyYear = count($fields) === 6 && $fields[5] === '*';
+
+        if ((! $legacyYear && count($fields) !== 5) || ! preg_match('/^(?:[0-5]?[0-9])$/', $fields[0])) {
             throw new InvalidArgumentException('Set one fixed minute before calling minuteDistributed.');
         }
 

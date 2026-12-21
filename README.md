@@ -6,7 +6,7 @@ Give each site and scheduled task a stable time slot. A fleet of Laravel apps ca
 composer require vegas/laravel-schedule-spread
 ```
 
-Laravel discovers the provider automatically. Use PHP 7.4 or newer with a compatible Laravel release (7.30, 8.42+, or 9–13). Keep your existing scheduler and cron entry. Only events using the macros below change.
+Laravel discovers the provider automatically. Use PHP 7.4 or newer with a compatible Laravel release (5.5.44 through 5.8, 6.x, 7.30, 8.42+, or 9–13). Keep your existing scheduler and cron entry. Only events using the macros below change.
 
 ## Usage
 
@@ -34,6 +34,8 @@ $schedule->call($callback)->name('refresh-catalog')->dailyDistributed();
 $schedule->command('export:data --format=csv')
     ->dailyDistributed('22:00', '02:00', 'nightly-export');
 ```
+
+On older versions without `everyFourHours()` use `->cron('0 */4 * * *')->minuteDistributed()`. Laravel 5.5's trailing wildcard is preserved. Some early Laravel 5 applications cannot read Composer 2's installed package metadata. Verify package discovery before applying macros to those projects.
 
 ## Choosing a window
 

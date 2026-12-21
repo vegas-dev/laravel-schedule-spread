@@ -53,3 +53,23 @@ jobs:
           --with "illuminate/container:${{ matrix.exact && matrix.illuminate || format('^{0}', matrix.illuminate) }}"
           --with "illuminate/support:${{ matrix.exact && matrix.illuminate || format('^{0}', matrix.illuminate) }}"
       - run: composer test
+
+  legacy:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        laravel: ['5.5.44', '5.6.38', '5.7.25', '5.8.38', '6.0.0', '6.20.6', '6.20.45']
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: composer:2.7.4
+          coverage: none
+      # Legacy schedulers rely on helpers provided by the full framework.
+      - run: composer require --dev --no-update --no-plugins --no-scripts "laravel/framework:${{ matrix.laravel }}"
+      - run: composer update --prefer-dist --no-interaction --no-progress --no-plugins --no-scripts
+      - run: composer test

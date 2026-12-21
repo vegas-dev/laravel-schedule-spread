@@ -9,6 +9,7 @@ use Illuminate\Console\Application;
 use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\EventMutex;
+use Illuminate\Console\Scheduling\Mutex;
 use Illuminate\Container\Container;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
@@ -28,9 +29,14 @@ final class ScheduleSpreadTest extends TestCase
         (new ScheduleSpreadServiceProvider($container))->boot();
     }
 
+    private function mutex(): object
+    {
+        return $this->createStub(interface_exists(EventMutex::class) ? EventMutex::class : Mutex::class);
+    }
+
     private function event(string $command = 'reports:send'): Event
     {
-        return new Event($this->createStub(EventMutex::class), Application::formatCommandString($command));
+        return (new Event($this->mutex(), Application::formatCommandString($command)))->cron('* * * * *');
     }
 
     public function test_daily_slot_stays_stable_across_boots_and_url_formats(): void
@@ -90,11 +96,22 @@ final class ScheduleSpreadTest extends TestCase
 
     public function test_distributing_a_minute_preserves_hours_and_calendar_constraints(): void
     {
-        $event = $this->event()->everyFourHours();
+        $event = $this->event()->cron('0 */4 * * *');
         $original = $event->getExpression();
         self::assertSame('16'.substr($original, 1), $event->minuteDistributed()->getExpression());
         self::assertSame('16 13 * * *', $this->event()->dailyAt('13:00')->minuteDistributed()->getExpression());
         self::assertSame('16 8,16 5 3 2', $this->event()->cron('42 8,16 5 3 2')->minuteDistributed()->getExpression());
+    }
+
+    public function test_native_daily_schedule_preserves_the_framework_calendar_fields(): void
+    {
+        $event = new Event($this->mutex(), Application::formatCommandString('reports:send'));
+        $calendar = array_slice(explode(' ', $event->getExpression()), 2);
+        $event->dailyDistributed('00:00', '07:00');
+        $fields = explode(' ', $event->getExpression());
+        self::assertSame($calendar, array_slice($fields, 2));
+        self::assertLessThan(7, (int) $fields[1]);
+        self::assertSame('16 8 * * * *', $event->cron('0 8 * * * *')->minuteDistributed()->getExpression());
     }
 
     public function test_distributing_a_minute_rejects_multiple_runs_per_hour(): void
@@ -112,16 +129,16 @@ final class ScheduleSpreadTest extends TestCase
 
     public function test_named_callbacks_use_their_description_without_running(): void
     {
-        $event = new CallbackEvent($this->createStub(EventMutex::class), static function (): void {
+        $event = new CallbackEvent($this->mutex(), static function (): void {
             self::fail('Do not invoke the callback when scheduling it.');
         });
 
-        self::assertSame('36 1 * * *', $event->name('reminder')->dailyDistributed()->getExpression());
+        self::assertSame('36 1 * * *', $event->cron('* * * * *')->name('reminder')->dailyDistributed()->getExpression());
     }
 
     public function test_anonymous_callback_requires_a_key(): void
     {
-        $event = new CallbackEvent($this->createStub(EventMutex::class), static function (): void {});
+        $event = new CallbackEvent($this->mutex(), static function (): void {});
         $this->expectException(InvalidArgumentException::class);
         $event->dailyDistributed();
     }
