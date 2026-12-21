@@ -52,7 +52,7 @@ jobs:
           --with "illuminate/config:${{ matrix.exact && matrix.illuminate || format('^{0}', matrix.illuminate) }}"
           --with "illuminate/container:${{ matrix.exact && matrix.illuminate || format('^{0}', matrix.illuminate) }}"
           --with "illuminate/support:${{ matrix.exact && matrix.illuminate || format('^{0}', matrix.illuminate) }}"
-      - run: composer test
+      - run: php vendor/bin/phpunit --bootstrap vendor/autoload.php tests
 
   legacy:
     runs-on: ubuntu-latest
@@ -67,9 +67,9 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '7.4'
-          tools: composer:2.7.4
+          tools: composer:v2
           coverage: none
       # Legacy schedulers rely on helpers provided by the full framework.
       - run: composer require --dev --no-update --no-plugins --no-scripts "laravel/framework:${{ matrix.laravel }}"
-      - run: composer update --prefer-dist --no-interaction --no-progress --no-plugins --no-scripts
-      - run: composer test
+      - run: composer update --prefer-dist --no-interaction --no-progress --no-plugins --no-scripts --no-security-blocking
+      - run: php vendor/bin/phpunit --bootstrap vendor/autoload.php tests
