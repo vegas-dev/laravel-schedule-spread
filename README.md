@@ -6,7 +6,7 @@ Give each site and scheduled task a stable time slot. A fleet of Laravel apps ca
 composer require vegas/laravel-schedule-spread
 ```
 
-Laravel discovers the provider automatically. Use PHP 7.4 or newer with a compatible Laravel release (7.30, 8.83, or 9–13). Keep your existing scheduler and cron entry. Only events using the macros below change.
+Laravel discovers the provider automatically. Use PHP 7.4 or newer with a compatible Laravel release (7.30, 8.42+, or 9–13). Keep your existing scheduler and cron entry. Only events using the macros below change.
 
 ## Usage
 
